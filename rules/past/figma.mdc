@@ -1,0 +1,169 @@
+---
+alwaysApply: false
+---
+# Figma MCP × Vue 3 Vite × Ant Design Vue 代码生成规则
+
+> 本规则用于 **约束 Cursor / AI 在通过 Figma MCP 从设计稿生成 Vue3 + Vite + Ant Design Vue 项目代码时的行为**，目标是：
+>
+> **最大程度还原 Figma 设计，同时严格遵循 Ant Design Vue 与 Vue 3 的最佳实践。**
+
+---
+
+## 1. 设计还原总原则（最高优先级）
+
+* **Figma 设计稿是唯一视觉真理**
+* 生成代码时必须严格还原：
+
+  * 布局结构
+  * 间距（padding / margin）
+  * 对齐方式
+  * 层级关系
+  * 组件组合与视觉顺序
+* ❌ 禁止“差不多即可”的实现
+* ❌ 禁止为了代码简洁而牺牲设计一致性
+
+---
+
+
+### 3.2 组件使用优先级（非常重要）
+
+**只要 Ant Design Vue 有现成组件，必须优先使用。**
+
+优先级顺序：
+
+1. ✅ **Ant Design Vue 官方组件**
+2. ✅ 项目内已有的业务组件
+3. ❌ 原生 HTML 标签（`div / input / button`）
+
+示例：
+
+| 设计意图 | 必须使用                     |
+| ---- | ------------------------ |
+| 表单   | `a-form` / `a-form-item` |
+| 输入框  | `a-input`                |
+| 下拉框  | `a-select`               |
+| 按钮   | `a-button`               |
+| 弹窗   | `a-modal`                |
+| 表格   | `a-table`                |
+
+---
+
+## 4. Ant Design Vue 规范（强制）
+
+### 4.1 v-model 绑定规则（重点）
+
+* **严格按照 Ant Design Vue 的 `v-model:xxx` 规范**
+* ❌ 禁止使用简写 `v-model`
+
+✅ 正确示例：
+
+```vue
+<a-date-picker v-model:value="formState.date1" />
+```
+
+❌ 错误示例：
+
+```vue
+<a-date-picker v-model="formState.date1" />
+```
+
+---
+
+### 4.2 Form 表单规范（强制）
+
+* 使用 `a-form` + `a-form-item`
+* 使用 `:model` + `:rules`
+* 校验规则集中定义
+
+示例：
+
+```vue
+<a-form
+  :model="formState"
+  :rules="formRules"
+  layout="vertical"
+>
+  <a-form-item
+    label="日期"
+    name="date1"
+  >
+    <a-date-picker v-model:value="formState.date1" />
+  </a-form-item>
+</a-form>
+```
+
+---
+
+### 4.3 表单校验样式规则
+
+* **完全交由 Ant Design Vue 控制**
+* ❌ 不手写错误样式
+* ❌ 不手动控制 `error` class
+
+---
+
+## 5. 布局与样式规则
+
+### 5.1 布局方式优先级
+
+1. Flex 布局
+3. Grid（必要时）
+
+---
+
+### 5.2 宽度策略
+
+* 页面级容器：
+
+  * 使用 `max-width` + `margin: 0 auto`
+* 内容区宽度必须与 Figma 画布一致
+
+
+
+## 7. Mock 数据规则
+
+* 当 Figma MCP 未提供接口信息时：
+
+  * **必须生成 Mock 数据**
+  * Mock 数据结构需与真实接口一致
+
+示例：
+
+```ts
+// Mock data for layout verification
+const tableData = [
+  {
+    id: 1,
+    name: '示例数据',
+    date: '2025-01-01',
+  },
+]
+```
+
+---
+
+## 8. 图片占位规则
+
+* 不使用 Figma MCP 默认图片链接
+* 使用 `https://picsum.photos`
+
+示例：
+
+```vue
+<img src="https://picsum.photos/200/200" />
+```
+
+## 10. Cursor / AI 行为约束（必须遵守）
+
+* 必须先分析 Figma 结构，再生成代码
+* 不允许自行简化组件层级
+* 不允许替换 Ant Design Vue 组件为原生 HTML
+* 所有交互需符合 Ant Design Vue 默认行为
+
+---
+
+
+**你不是在“写页面”，你是在“把 Figma 用 Ant Design Vue 精确翻译成 Vue 3 代码”。**
+
+
+✅ **所有通过 Figma MCP 生成的代码，默认必须遵循本规则，除非用户明确说明例外。**

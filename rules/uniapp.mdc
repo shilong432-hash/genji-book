@@ -1,0 +1,547 @@
+---
+alwaysApply: true
+---
+# UniApp(Vue2 + nvue) 项目开发规范（Cursor Rules）
+
+## 项目技术栈
+
+* UniApp
+* Vue2
+* nvue
+* Vuex
+* ES6+
+* SCSS（如项目启用）
+
+---
+
+# 开发原则
+
+## 原则一：可维护性优先
+
+代码不仅要实现功能，更要方便后续维护。
+
+要求：
+
+* 命名清晰
+* 结构合理
+* 注释完整
+* 避免魔法值
+* 避免重复代码
+
+---
+
+## 原则二：遵循现有项目风格
+
+新增代码必须保持与现有项目一致：
+
+* 文件结构一致
+* 命名方式一致
+* API调用方式一致
+* 状态管理方式一致
+* 样式组织方式一致
+
+禁止擅自引入新的架构模式。
+
+---
+
+# 文件命名规范
+
+## 页面
+
+使用 kebab-case：
+
+```text
+user-center.nvue
+order-detail.nvue
+goods-list.nvue
+```
+
+---
+
+## 组件
+
+使用 PascalCase：
+
+```text
+UserCard.nvue
+OrderItem.nvue
+GoodsSwiper.nvue
+```
+
+---
+
+## API文件
+
+```text
+user.js
+order.js
+goods.js
+```
+
+一个业务模块对应一个 API 文件。
+
+---
+
+# 组件开发规范
+
+## 单文件结构顺序
+
+必须遵循：
+
+```vue
+<template>
+</template>
+
+<script>
+</script>
+
+<style scoped>
+</style>
+```
+
+---
+
+## data规范
+
+data必须返回完整结构：
+
+```javascript
+data() {
+    return {
+        loading: false,
+        list: [],
+        page: 1
+    }
+}
+```
+
+禁止：
+
+```javascript
+data() {
+    return {}
+}
+```
+
+后续动态新增属性。
+
+---
+
+## methods规范
+
+methods按照以下顺序排列：
+
+```javascript
+methods: {
+    init(),
+
+    loadData(),
+
+    handleClick(),
+
+    handleSubmit(),
+
+    navigateTo()
+}
+```
+
+---
+
+## 生命周期规范
+
+生命周期放在 methods 之前：
+
+```javascript
+created() {},
+
+mounted() {},
+
+onLoad() {},
+
+onShow() {},
+
+methods: {}
+```
+
+---
+
+# 注释规则（强制）
+
+## 1. 组件顶部必须添加注释
+
+每个组件必须在 script 顶部添加说明。
+
+示例：
+
+```javascript
+/**
+ * 组件名称：UserCard
+ *
+ * 组件用途：
+ * 用户信息展示卡片
+ *
+ * 使用场景：
+ * 用户中心首页
+ * 订单详情页
+ */
+```
+
+---
+
+## 2. Template关键结构必须添加注释
+
+复杂布局必须标注用途。
+
+示例：
+
+```html
+<template>
+    <view>
+        <!-- 用户基本信息区域 -->
+        <view class="user-info">
+        </view>
+
+        <!-- 功能菜单区域 -->
+        <view class="menu-list">
+        </view>
+
+        <!-- 底部操作区域 -->
+        <view class="footer-action">
+        </view>
+    </view>
+</template>
+```
+
+禁止：
+
+```html
+<view>
+    <view>
+        <view>
+        </view>
+    </view>
+</view>
+```
+
+无任何说明。
+
+---
+
+## 3. 复杂函数必须添加注释
+
+必须解释：
+
+* 为什么这样实现
+* 业务背景
+* 特殊逻辑原因
+
+禁止仅描述代码行为。
+
+正确示例：
+
+```javascript
+/**
+ * 由于后端接口返回的数据量较大，
+ * 首次进入页面只加载第一页，
+ * 后续通过触底分页加载，
+ * 以减少首屏渲染压力。
+ */
+async loadGoodsList() {
+
+}
+```
+
+错误示例：
+
+```javascript
+/**
+ * 获取商品列表
+ */
+async loadGoodsList() {
+
+}
+```
+
+---
+
+## 4. API文件必须添加接口注释
+
+每个接口都要说明用途。
+
+正确示例：
+
+```javascript
+/**
+ * 获取用户信息
+ * 用于个人中心展示用户基础资料
+ */
+export function getUserInfo(params) {
+    return request({
+        url: '/user/info',
+        method: 'GET',
+        params
+    })
+}
+```
+
+```javascript
+/**
+ * 提交订单
+ * 用于订单确认页创建订单
+ */
+export function createOrder(data) {
+    return request({
+        url: '/order/create',
+        method: 'POST',
+        data
+    })
+}
+```
+
+---
+
+# UniApp规范
+
+## 页面跳转统一使用
+
+```javascript
+uni.navigateTo()
+uni.redirectTo()
+uni.switchTab()
+uni.reLaunch()
+uni.navigateBack()
+```
+
+禁止：
+
+```javascript
+location.href = ''
+window.open()
+```
+
+---
+
+## 获取设备信息
+
+统一：
+
+```javascript
+uni.getSystemInfoSync()
+```
+
+禁止直接使用浏览器对象：
+
+```javascript
+window
+document
+navigator
+```
+
+---
+
+# nvue开发规范
+
+## 布局规范
+
+优先使用：
+
+```css
+flex
+```
+
+禁止：
+
+```css
+float
+position: absolute（非必要情况）
+```
+
+---
+
+====================
+【SCSS 规则（强制）】
+====================
+- 必须使用 SCSS 嵌套结构
+- 禁止平铺 CSS
+- 嵌套层级最多 3 层
+- 所有组件样式必须加 scoped
+
+示例（正确）：
+.card {
+  padding: 20px;
+
+  .title {
+    font-size: 16px;
+
+    .text {
+      line-height: 16px;
+    }
+  }
+}
+
+
+## 样式层级
+
+最大层级：
+
+```css
+z-index: 999;
+```
+
+禁止：
+
+```css
+z-index: 999999;
+```
+
+---
+
+# 状态管理规范
+
+## Vuex操作
+
+读取：
+
+```javascript
+this.$store.state.userInfo
+```
+
+更新：
+
+```javascript
+this.$store.commit('SET_USER_INFO', data)
+```
+
+禁止直接修改：
+
+```javascript
+this.$store.state.userInfo = data
+```
+
+---
+
+# API规范
+
+## 禁止在页面直接写请求
+
+禁止：
+
+```javascript
+uni.request({
+    url: ''
+})
+```
+
+必须：
+
+```javascript
+import { getUserInfo } from '@/api/user'
+```
+
+统一从 api 目录调用。
+
+---
+
+## 接口异常处理
+
+所有接口必须处理异常：
+
+```javascript
+try {
+    const res = await getUserInfo()
+} catch (error) {
+    uni.showToast({
+        title: '请求失败',
+        icon: 'none'
+    })
+}
+```
+
+---
+
+# 命名规范
+
+## 变量
+
+使用 camelCase：
+
+```javascript
+userInfo
+goodsList
+orderDetail
+```
+
+---
+
+## 常量
+
+使用 UPPER_CASE：
+
+```javascript
+const PAGE_SIZE = 20
+const DEFAULT_AVATAR = ''
+```
+
+---
+
+## 布尔值
+
+必须体现状态：
+
+```javascript
+isLoading
+isLogin
+hasMore
+canSubmit
+```
+
+禁止：
+
+```javascript
+flag
+status
+state
+```
+
+---
+
+# 代码质量要求
+
+禁止：
+
+* 超过300行的页面组件
+* 超过100行的单个函数
+* 超过3层嵌套if
+* 重复代码复制粘贴
+
+建议：
+
+* 抽离公共组件
+* 抽离公共hooks（如项目支持）
+* 抽离工具函数
+* 抽离常量配置
+
+---
+
+# Cursor执行要求
+
+生成代码时必须遵守：
+
+1. 输出完整可运行代码
+2. 不允许省略关键逻辑
+3. 自动补充必要注释
+4. 自动遵循本规则中的命名规范
+5. 自动遵循本规则中的API规范
+6. 自动遵循本规则中的UniApp规范
+7. 自动遵循本规则中的nvue规范
+8. 所有新增组件必须包含强制注释
+9. 所有新增API必须包含接口注释
+10. 所有复杂逻辑必须解释“为什么这样做”
+
+若规则冲突：
+
+优先级：
+
+```text
+本规则 > 项目现有代码风格 > 通用Vue规范
+```
